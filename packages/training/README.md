@@ -16,4 +16,4 @@ uv run --directory packages/training python -m defect_training.pipeline \
   --toleration key=nvidia.com/gpu,operator=Equal,value=true,effect=NoSchedule
 ```
 
-The actual training component requires the GPU image dependencies listed in the architecture spec.
+The actual training component requires the GPU image dependencies in the optional `gpu` dependency group. The `publish-training-image` workflow builds the CUDA image and publishes it as `ghcr.io/rh-ai-quickstart/manufacturing-defect-training:main`; `DEFECT_TRAINING_IMAGE` can override that image when compiling for another registry.
