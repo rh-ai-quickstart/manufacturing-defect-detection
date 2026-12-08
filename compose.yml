@@ -1,0 +1,16 @@
+services:
+  ui:
+    image: node:22-bookworm-slim
+    working_dir: /workspace
+    command: pnpm --filter @quickstart/ui dev --host 0.0.0.0
+    ports:
+      - "5173:5173"
+    volumes:
+      - .:/workspace:Z
+      - node_modules:/workspace/node_modules
+    environment:
+      VITE_VLLM_ENDPOINT: ${VITE_VLLM_ENDPOINT:-http://localhost:8000}
+      VITE_VLLM_MODEL: ${VITE_VLLM_MODEL:-decision-model}
+
+volumes:
+  node_modules:

@@ -1,0 +1,14 @@
+{
+  "name": "manufacturing-defect-detection",
+  "private": true,
+  "packageManager": "pnpm@9.15.5",
+  "scripts": {
+    "build": "pnpm --filter @quickstart/ui build",
+    "lint": "pnpm --filter @quickstart/ui lint",
+    "test": "pnpm --filter @quickstart/ui test",
+    "type-check": "pnpm --filter @quickstart/ui type-check"
+  },
+  "devDependencies": {
+    "turbo": "^2.3.3"
+  }
+}

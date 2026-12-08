@@ -1,0 +1,114 @@
+spec_version: 1
+quickstart_name: "Manufacturing Defect Detection"
+slug: manufacturing-defect-detection
+skill: rh-qs-scaffold
+created_at: "2026-12-08T18:45:00Z"
+
+repo:
+  name: manufacturing-defect-detection
+  root: "."
+
+packages:
+  - name: training
+    path: packages/training
+    language: python
+    framework: "KFP-ready training package"
+    entry_point: src/defect_training/config.py
+    test_command: "make test-python"
+  - name: ui
+    path: packages/ui
+    language: typescript
+    framework: react
+    entry_point: src/App.tsx
+    test_command: "make test-ui"
+
+ci_jobs:
+  - name: lint-python
+    path: .github/workflows/ci.yaml
+    trigger: pull_request
+  - name: lint-typescript
+    path: .github/workflows/ci.yaml
+    trigger: pull_request
+  - name: type-check
+    path: .github/workflows/ci.yaml
+    trigger: pull_request
+  - name: unit-tests-training
+    path: .github/workflows/ci.yaml
+    trigger: pull_request
+  - name: unit-tests-ui
+    path: .github/workflows/ci.yaml
+    trigger: pull_request
+  - name: helm-lint
+    path: .github/workflows/ci.yaml
+    trigger: pull_request
+
+created_files:
+  - path: .env.example
+    type: config
+  - path: .github/CODEOWNERS
+    type: config
+  - path: .github/pull_request_template.md
+    type: config
+  - path: .github/workflows/ci.yaml
+    type: ci
+  - path: .github/workflows/deploy.yaml
+    type: ci
+  - path: .github/workflows/integration.yaml
+    type: ci
+  - path: .gitignore
+    type: config
+  - path: .pre-commit-config.yaml
+    type: config
+  - path: Makefile
+    type: config
+  - path: compose.yml
+    type: config
+  - path: package.json
+    type: config
+  - path: packages/training/pyproject.toml
+    type: config
+  - path: packages/training/uv.lock
+    type: config
+  - path: packages/training/src/defect_training/__init__.py
+    type: skeleton
+  - path: packages/training/src/defect_training/config.py
+    type: skeleton
+  - path: packages/training/tests/test_config.py
+    type: skeleton
+  - path: packages/ui/package.json
+    type: config
+  - path: packages/ui/tsconfig.json
+    type: config
+  - path: packages/ui/vite.config.ts
+    type: config
+  - path: packages/ui/eslint.config.js
+    type: config
+  - path: packages/ui/index.html
+    type: skeleton
+  - path: packages/ui/src/main.tsx
+    type: skeleton
+  - path: packages/ui/src/App.tsx
+    type: skeleton
+  - path: packages/ui/src/styles.css
+    type: skeleton
+  - path: packages/ui/src/App.test.tsx
+    type: skeleton
+  - path: pnpm-lock.yaml
+    type: config
+  - path: pnpm-workspace.yaml
+    type: config
+  - path: turbo.json
+    type: config
+
+linting:
+  python: ruff
+  typescript: eslint
+  config_files:
+    - path: packages/training/pyproject.toml
+    - path: packages/ui/eslint.config.js
+    - path: .pre-commit-config.yaml
+
+dependencies:
+  - spec: .qs-factory/designs/architecture-spec.yaml
+    fields_used: [components, technology_stack]
+    content_hash: "sha256:b06165122aae510cb277c057623ba10cc70aec2afd0444afa98b5c7a2786969b"

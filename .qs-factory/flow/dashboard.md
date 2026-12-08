@@ -11,7 +11,9 @@ skills:
     completed_at: '2026-12-08T18:38:01'
     outputs_verified: true
   rh-qs-scaffold:
-    status: pending
+    status: done
+    completed_at: '2026-12-08T18:43:50'
+    outputs_verified: true
   rh-qs-implement:
     status: pending
   rh-qs-deploy:
@@ -26,9 +28,9 @@ skills:
 
 # Pipeline Dashboard — manufacturing-defect-detection
 
-> Last updated: 2026-12-08 18:38:01
+> Last updated: 2026-12-08 18:43:50
 
-`███████░░░░░░░░░░░░░░░░░` 29% (2/7 steps)
+`██████████░░░░░░░░░░░░░░` 43% (3/7 steps)
 
 ## 🔀 Pipeline Flow
 
@@ -37,7 +39,7 @@ flowchart LR
     A["rh-qs-discovery"] --> B["rh-qs-architect"] --> C["rh-qs-scaffold"] --> D["rh-qs-implement"] --> E["rh-qs-deploy"] --> F["rh-qs-debug-and-deploy"] --> G["rh-qs-document"]
     style A fill:#d4a017,color:#fff,stroke:#b8860b
     style B fill:#2ea44f,color:#fff,stroke:#1a7f37
-    style C fill:#e0e0e0,color:#333,stroke:#bbb
+    style C fill:#2ea44f,color:#fff,stroke:#1a7f37
     style D fill:#e0e0e0,color:#333,stroke:#bbb
     style E fill:#e0e0e0,color:#333,stroke:#bbb
     style F fill:#e0e0e0,color:#333,stroke:#bbb
@@ -50,7 +52,7 @@ flowchart LR
 |---|------|--------|--------|-----------|
 | 1 | rh-qs-discovery | ⚠️ done | [prd.md](../prds/prd.md) (Output not found! Verify outputs manually) | 2026-12-08T16:12:53 |
 | 2 | rh-qs-architect | ✅ done | [architecture-spec.yaml](../designs/architecture-spec.yaml) | 2026-12-08T18:38:01 |
-| 3 | rh-qs-scaffold | ⏳ pending | — | — |
+| 3 | rh-qs-scaffold | ✅ done | [scaffold-manifest.yaml](../pipeline/scaffold-manifest.yaml) | 2026-12-08T18:43:50 |
 | 4 | rh-qs-implement | ⏳ pending | — | — |
 | 5 | rh-qs-deploy | ⏳ pending | — | — |
 | 6 | rh-qs-debug-and-deploy | ⏳ pending | — | — |
@@ -58,19 +60,19 @@ flowchart LR
 
 ---
 
-## ⚠️ Review Before Continuing — rh-qs-architect
+## ⚠️ Review Before Continuing — rh-qs-scaffold
 
-- architecture-spec.yaml exists at [.rhoai-qs/manufacturing-defect-detection/.qs-factory/designs/architecture-spec.yaml](../designs/architecture-spec.yaml) with all required sections filled in
-- Review content: technology_stack complete, component BOM matches PRD, integration_patterns cover non-obvious protocols/flows/security boundaries, chart versions pinned, testing_strategy defined, dependencies include content_hash
-- architecture-diagram.mmd exists at [.rhoai-qs/manufacturing-defect-detection/.qs-factory/designs/architecture-diagram.mmd](../designs/architecture-diagram.mmd) and matches components
-- Recommend getting a peer engineer review on the architecture spec before continuing
+- scaffold-manifest.yaml exists in [.rhoai-qs/manufacturing-defect-detection/.qs-factory/pipeline/scaffold-manifest.yaml](../pipeline/scaffold-manifest.yaml)
+- make lint passes, no placeholder strings remain in scaffolded files
+- Review content: repo accessible, Makefile has all standard targets, CI workflows valid
+- Recommend getting a peer engineer review on the scaffold before continuing
 
 ---
 
 ## ▶️ Next Step
 
-**rh-qs-scaffold** — Scaffold a new AI Quickstart GitHub repo with CI/CD, linting, testing frameworks, monorepo structure, and Makefile targets
+**rh-qs-implement** — Implement the KFP training workflow, vLLM model staging/inference integration, React UI, and tests from the approved design and scaffold
 
 ```
-/rh-qs-scaffold qs-name=manufacturing-defect-detection
+/rh-qs-implement qs-name=manufacturing-defect-detection
 ```
