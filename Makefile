@@ -1,4 +1,4 @@
-.PHONY: setup dev lint test test-python test-ui type-check build helm-lint deploy undeploy verify-deploy
+.PHONY: setup dev lint test test-python test-ui type-check build compile-training-pipeline helm-lint deploy undeploy verify-deploy
 
 setup:
 	uv sync --directory packages/training
@@ -26,6 +26,9 @@ type-check:
 
 build:
 	pnpm run build
+
+compile-training-pipeline:
+	uv run --directory packages/training python -m defect_training.pipeline --output packages/training/dist/manufacturing-defect-training.yaml
 
 helm-lint:
 	helm lint chart/

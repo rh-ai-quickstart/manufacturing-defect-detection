@@ -1,0 +1,19 @@
+{
+  "model": {
+    "name": "unsloth/Qwen3.5-0.8B",
+    "max_seq_length": 2048,
+    "load_in_4bit": false
+  },
+  "dataset": {
+    "dataset": "DefectSpectrum/Defect_Spectrum",
+    "revision": "a00e814d12595f394a819f34132f058457099f07",
+    "name": "DS-MVTec",
+    "eval_fraction": 0.2
+  },
+  "training": {
+    "per_device_train_batch_size": 8,
+    "gradient_accumulation_steps": 4,
+    "max_steps": 60,
+    "learning_rate": 0.0002
+  }
+}
