@@ -19,7 +19,9 @@ skills:
     completed_at: '2026-12-08T18:59:34'
     outputs_verified: true
   rh-qs-deploy:
-    status: pending
+    status: done
+    completed_at: '2026-12-08T20:15:27'
+    outputs_verified: true
   rh-qs-debug-and-deploy:
     status: pending
   rh-qs-document:
@@ -30,9 +32,9 @@ skills:
 
 # Pipeline Dashboard — manufacturing-defect-detection
 
-> Last updated: 2026-12-08 18:59:34
+> Last updated: 2026-12-08 20:15:27
 
-`██████████████░░░░░░░░░░` 57% (4/7 steps)
+`█████████████████░░░░░░░` 71% (5/7 steps)
 
 ## 🔀 Pipeline Flow
 
@@ -43,7 +45,7 @@ flowchart LR
     style B fill:#2ea44f,color:#fff,stroke:#1a7f37
     style C fill:#2ea44f,color:#fff,stroke:#1a7f37
     style D fill:#2ea44f,color:#fff,stroke:#1a7f37
-    style E fill:#e0e0e0,color:#333,stroke:#bbb
+    style E fill:#2ea44f,color:#fff,stroke:#1a7f37
     style F fill:#e0e0e0,color:#333,stroke:#bbb
     style G fill:#e0e0e0,color:#333,stroke:#bbb
 ```
@@ -56,25 +58,25 @@ flowchart LR
 | 2 | rh-qs-architect | ✅ done | [architecture-spec.yaml](../designs/architecture-spec.yaml) | 2026-12-08T18:38:01 |
 | 3 | rh-qs-scaffold | ✅ done | [scaffold-manifest.yaml](../pipeline/scaffold-manifest.yaml) | 2026-12-08T18:43:50 |
 | 4 | rh-qs-implement | ✅ done | [implementation-manifest.yaml](../pipeline/implementation-manifest.yaml) | 2026-12-08T18:59:34 |
-| 5 | rh-qs-deploy | ⏳ pending | — | — |
+| 5 | rh-qs-deploy | ✅ done | [deploy-manifest.yaml](../pipeline/deploy-manifest.yaml) | 2026-12-08T20:15:27 |
 | 6 | rh-qs-debug-and-deploy | ⏳ pending | — | — |
 | 7 | rh-qs-document | ⏳ pending | — | — |
 
 ---
 
-## ⚠️ Review Before Continuing — rh-qs-implement
+## ⚠️ Review Before Continuing — rh-qs-deploy
 
-- implementation-manifest.yaml exists in [.rhoai-qs/manufacturing-defect-detection/.qs-factory/pipeline/implementation-manifest.yaml](../pipeline/implementation-manifest.yaml)
-- make lint && make test pass with zero failures
-- Review content: all endpoints implemented, no placeholders, no hardcoded secrets
-- Recommend getting a peer engineer review on the implementation before continuing
+- deploy-manifest.yaml exists in [.rhoai-qs/manufacturing-defect-detection/.qs-factory/pipeline/deploy-manifest.yaml](../pipeline/deploy-manifest.yaml)
+- make helm-lint passes and make dev brings up the local stack
+- Review content: no raw oc/kubectl usage, no committed secrets, Containerfiles use UBI9
+- Recommend getting a peer engineer review on the deploy config before continuing
 
 ---
 
 ## ▶️ Next Step
 
-**rh-qs-deploy** — Deploy configuration — wires ai-architecture-charts Helm subcharts, compose.yml for local dev, Containerfiles, and Makefile deploy targets
+**rh-qs-debug-and-deploy** — Deploy the quickstart to OpenShift, debug failures in dependency order until all resources are healthy, then verify end-to-end against the test plan
 
 ```
-/rh-qs-deploy qs-name=manufacturing-defect-detection
+/rh-qs-debug-and-deploy qs-name=manufacturing-defect-detection [namespace=<namespace>]
 ```

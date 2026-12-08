@@ -1,0 +1,21 @@
+{{- if and .Values.model.enabled .Values.model.route.enabled }}
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: {{ include "manufacturing-defect-detection.fullname" . }}-model
+  labels:
+    {{- include "manufacturing-defect-detection.labels" . | nindent 4 }}
+    app.kubernetes.io/component: model
+spec:
+  {{- with .Values.model.route.host }}
+  host: {{ . | quote }}
+  {{- end }}
+  to:
+    kind: Service
+    name: {{ include "manufacturing-defect-detection.fullname" $ }}-model
+  port:
+    targetPort: http
+  tls:
+    termination: {{ .Values.model.route.tls.termination }}
+    insecureEdgeTerminationPolicy: {{ .Values.model.route.tls.insecureEdgeTerminationPolicy }}
+{{- end }}

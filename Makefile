@@ -1,4 +1,4 @@
-.PHONY: setup dev lint test test-python test-ui type-check build compile-training-pipeline helm-lint deploy undeploy verify-deploy
+.PHONY: setup dev lint test test-python test-ui type-check build compile-training-pipeline helm-lint helm-template deploy undeploy verify-deploy verify-secrets
 
 setup:
 	# Install Python and Node dependencies used by local validation.
@@ -36,8 +36,16 @@ compile-training-pipeline:
 helm-lint:
 	helm lint chart/
 
+helm-template:
+	helm template manufacturing-defect-detection chart/
+
+verify-secrets:
+	@if rg -n -i 'password:|api[_-]?key:|secret[_-]?key:|token:' chart/values.yaml; then \
+		echo "Potential secret value found in chart/values.yaml"; exit 1; \
+	fi
+
 deploy:
-	helm upgrade --install manufacturing-defect-detection chart/ --namespace $${NAMESPACE:-manufacturing-defect-detection} --create-namespace
+	helm upgrade --install manufacturing-defect-detection chart/ --namespace $${NAMESPACE:-manufacturing-defect-detection} --create-namespace $${HELM_ARGS:-}
 
 undeploy:
 	helm uninstall manufacturing-defect-detection --namespace $${NAMESPACE:-manufacturing-defect-detection}

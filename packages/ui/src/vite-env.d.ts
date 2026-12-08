@@ -9,3 +9,12 @@ interface ImportMetaEnv {
 interface ImportMeta {
   readonly env: ImportMetaEnv;
 }
+
+interface RuntimeConfig {
+  readonly vllmEndpoint?: string;
+  readonly vllmModel?: string;
+}
+
+interface Window {
+  readonly __RUNTIME_CONFIG__?: RuntimeConfig;
+}

@@ -1,0 +1,17 @@
+{{- if .Values.model.enabled }}
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ include "manufacturing-defect-detection.fullname" . }}-model
+  labels:
+    {{- include "manufacturing-defect-detection.labels" . | nindent 4 }}
+    app.kubernetes.io/component: model
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: {{ .Values.model.pvc.size }}
+  {{- with .Values.model.pvc.storageClassName }}
+  storageClassName: {{ . | quote }}
+  {{- end }}
+{{- end }}

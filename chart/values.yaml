@@ -1,20 +1,64 @@
 ---
-# LLM configuration (optional)
-# Only needed if your quickstart requires a model.
-#
-# Option A: Bring your own model (MaaS - Model as a Service)
-# Uncomment and set these values to use an external model endpoint.
-# model:
-#   name: my-model
-#   endpoint: https://my-maas-instance:443    # full URL including protocol and port
-#   api_key: my-api-key
-#
-# Option B: Deploy a model with this chart
-# When model is not set (or empty), the chart can deploy a default model.
-# Add your own InferenceService template under templates/ for this.
-model: {}
+# The default chart renders the UI only. Enable the model after creating an
+# existingSecret containing MODEL_S3_URI and S3 credentials.
+model:
+  enabled: false
+  image: vllm/vllm-openai:v0.11.1
+  name: decision-model
+  existingSecret: ""
+  route:
+    enabled: true
+    host: ""
+    tls:
+      termination: edge
+      insecureEdgeTerminationPolicy: Redirect
+  nodeSelector: {}
+  tolerations: []
+  resources:
+    requests:
+      cpu: "1"
+      memory: 8Gi
+      nvidia.com/gpu: "1"
+    limits:
+      cpu: "2"
+      memory: 12Gi
+      nvidia.com/gpu: "1"
+  pvc:
+    size: 100Gi
+    storageClassName: ""
+  args:
+    - --served-model-name
+    - decision-model
+    - --max-model-len
+    - "2048"
+    - --async-scheduling
+    - --dtype
+    - auto
+    - --trust-remote-code
+    - --gpu-memory-utilization
+    - "0.9"
+    - --enable-prefix-caching
+    - --enable-chunked-prefill
+    - --kv-cache-dtype
+    - fp8
 
-# -- Add your quickstart-specific values below --
-# app:
-#   replicas: 1
-#   image: quay.io/my-org/my-app:latest
+ui:
+  enabled: true
+  image:
+    repository: quay.io/example/manufacturing-defect-detection-ui
+    tag: latest
+    pullPolicy: IfNotPresent
+  replicas: 1
+  vllmEndpoint: ""
+  vllmModel: decision-model
+  route:
+    enabled: true
+    host: ""
+    tls:
+      termination: edge
+      insecureEdgeTerminationPolicy: Redirect
+
+# RustFS is intentionally not a chart-managed default. Enable it only after
+# following .qs-factory/designs/rustfs-setup.md when no other S3 service exists.
+rustfs:
+  enabled: false

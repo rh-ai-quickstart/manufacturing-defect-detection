@@ -40,8 +40,8 @@ async function imageDataUrl(file: File): Promise<string> {
 
 /** Send one product image and its product-specific choices to vLLM. */
 export async function inferDefect(file: File, product: string, choices: string[]): Promise<DecisionResult> {
-  const endpoint = import.meta.env.VITE_VLLM_ENDPOINT ?? "http://localhost:8000";
-  const model = import.meta.env.VITE_VLLM_MODEL ?? "decision-model";
+  const endpoint = window.__RUNTIME_CONFIG__?.vllmEndpoint || import.meta.env.VITE_VLLM_ENDPOINT || "http://localhost:8000";
+  const model = window.__RUNTIME_CONFIG__?.vllmModel || import.meta.env.VITE_VLLM_MODEL || "decision-model";
   // The model server owns this API; no application backend is inserted between
   // the browser and vLLM, matching the approved architecture.
   const response = await fetch(`${endpoint}/v1/systemone`, {

@@ -10,7 +10,7 @@ technology_stack:
   database: "None required"
   vector_db: "None required"
   llm_orchestration: "None required"
-  model_serving: "vLLM via ai-architecture-charts/llm-service as a standard GPU-backed OpenShift deployment"
+  model_serving: "vLLM via an application-owned GPU-backed OpenShift Deployment"
   object_storage: "Existing S3-compatible object storage accessed through an OpenShift AI project Connection; optional RustFS fallback only when no pipeline-server or external S3-compatible storage is available"
   local_runtime: "Not in scope"
   monorepo: "React package manager and Python UV environment selected during scaffold"
@@ -120,10 +120,7 @@ components:
     type: inference
     role: "Serve the selected fine-tuned model through the native vLLM inference API"
     technology: "vLLM"
-    delivery: chart
-    chart:
-      name: "rh-ai-quickstart/llm-service"
-      version: "Pin during scaffold from the approved chart release"
+    delivery: application
     rhoai_features:
       - feature: "Hardware profiles"
         purpose: "Select GPU resources for the 4B or 0.8B model variant"
@@ -131,6 +128,7 @@ components:
       - "Use the staged merged model artifact"
       - "Use the native vLLM decision API path used by the reference inference example"
       - "Keep the 4B and 0.8B deployments configuration-compatible; only the model artifact and resource sizing vary"
+      - "Use an application-owned Deployment because the custom S3-sync init container and /v1/systemone endpoint are not represented by the current llm-service chart defaults"
     kb_sources:
       - path: "deployment/helm-uwm-podmonitor-vllm.md"
         match_reason: "Operational monitoring pattern for vLLM pods"
@@ -186,6 +184,19 @@ integration_patterns:
       mechanism: "PVC access limited to the serving service account and read-only model mount after initialization"
 
 architecture_diagram_path: .rhoai-qs/manufacturing-defect-detection/.qs-factory/designs/architecture-diagram.mmd
+
+security_considerations:
+  secrets:
+    - "Reference an existingSecret for S3 credentials; never place credentials in values.yaml, examples, or Git"
+    - "Use the same least-privilege S3 secret for model staging and pipeline artifact access only"
+  rbac:
+    - "Use separate ServiceAccounts for the UI and model Deployment in the release namespace"
+    - "Do not require cluster-admin permissions for application workloads"
+  network:
+    - "Use edge TLS Routes for the UI and model endpoint"
+    - "Restrict model artifact access to the serving namespace and configured S3 prefixes"
+  end_user_permissions:
+    - "A project administrator or edit-level user is required to install the Helm release"
 
 testing_strategy:
   profile: standard

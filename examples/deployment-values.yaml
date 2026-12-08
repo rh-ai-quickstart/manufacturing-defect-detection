@@ -1,0 +1,18 @@
+# Copy and customize this file for a deployment. Do not put credentials here.
+ui:
+  image:
+    repository: quay.io/your-org/manufacturing-defect-detection-ui
+    tag: "0.1.0"
+  vllmEndpoint: https://decision-model.apps.example.com
+  vllmModel: decision-model
+  route:
+    host: defect-detection.apps.example.com
+
+model:
+  enabled: true
+  existingSecret: decision-model-storage
+  route:
+    host: decision-model.apps.example.com
+  # Add a cluster-specific selector only when your cluster requires one.
+  nodeSelector: {}
+  tolerations: []
