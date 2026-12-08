@@ -49,6 +49,7 @@ ui:
     tag: latest
     pullPolicy: IfNotPresent
   replicas: 1
+  imagePullSecrets: []
   vllmEndpoint: ""
   vllmModel: decision-model
   route:

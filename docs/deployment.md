@@ -36,4 +36,6 @@ make deploy NAMESPACE=<project> HELM_ARGS="-f examples/deployment-values.yaml"
 make verify-deploy NAMESPACE=<project>
 ```
 
+The `publish-ui-image` GitHub Actions workflow publishes `main` and commit-SHA tags to GHCR. The example values file uses the `main` tag. Make the GHCR package public for the simplest deployment, or provide an `imagePullSecrets` entry in the Helm values when the package is private.
+
 The model is disabled by default so `helm lint` and UI-only previews do not require credentials. Set `model.enabled=true` and `model.existingSecret` for an OpenShift deployment with a trained model.
