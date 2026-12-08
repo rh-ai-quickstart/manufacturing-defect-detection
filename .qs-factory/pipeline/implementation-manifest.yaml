@@ -1,0 +1,65 @@
+spec_version: 1
+quickstart_name: "Manufacturing Defect Detection"
+slug: manufacturing-defect-detection
+skill: rh-qs-implement
+created_at: "2026-12-08T19:10:00Z"
+
+packages:
+  training:
+    services:
+      - name: dataset_adapter
+        file: packages/training/src/defect_training/dataset.py
+        description: "Loads the pinned Defect Spectrum DS-MVTec revision and emits adapter-compatible rows"
+      - name: kfp_pipeline
+        file: packages/training/src/defect_training/pipeline.py
+        description: "Compiles the GPU-backed Kubeflow Pipelines v2 training workflow"
+      - name: decision_trainer
+        file: packages/training/src/defect_training/kfp_runner.py
+        description: "Runs Unsloth DecisionTrainer with PEFT and publishes model and metrics artifacts"
+    env_vars:
+      - name: DEFECT_TRAINING_IMAGE
+        description: "Container image containing the GPU training dependencies"
+        example: "quay.io/example/manufacturing-defect-training:latest"
+      - name: S3_ENDPOINT_URL
+        description: "S3-compatible artifact-storage endpoint supplied by the project Connection"
+        example: "https://s3.example.com"
+      - name: S3_BUCKET
+        description: "Artifact-storage bucket"
+        example: "pipeline-artifacts"
+
+  ui:
+    routes:
+      - path: /
+        component: DefectInspectionWorkspace
+        description: "Upload an image, call the native vLLM decision endpoint, and display label, confidence, and probabilities"
+    env_vars:
+      - name: VITE_VLLM_ENDPOINT
+        description: "Base URL for the served vLLM decision endpoint"
+        example: "https://decision-model.example.com"
+      - name: VITE_VLLM_MODEL
+        description: "Served model name"
+        example: "decision-model"
+
+  model_serving:
+    endpoints:
+      - method: POST
+        path: /v1/systemone
+        description: "Native vLLM decision endpoint consumed directly by the UI"
+        request_schema: "state, images, questions, model"
+        response_schema: "answers.defect.choice, answers.defect.confidence, answers.defect.probabilities"
+
+test_coverage:
+  total_tests: 4
+  by_package:
+    training: 2
+    ui: 2
+  test_command: "make test"
+  test_result: pass
+
+dependencies:
+  - spec: .qs-factory/pipeline/scaffold-manifest.yaml
+    fields_used: [packages, repo]
+    content_hash: "sha256:149779cf09f64d95aec6366d924e7fe8d8e6642a54ae15997b09e72b538fbced"
+  - spec: .qs-factory/designs/architecture-spec.yaml
+    fields_used: [components, technology_stack]
+    content_hash: "sha256:b06165122aae510cb277c057623ba10cc70aec2afd0444afa98b5c7a2786969b"

@@ -1,10 +1,12 @@
-.PHONY: setup dev lint test test-python test-ui type-check build helm-lint deploy undeploy verify-deploy
+.PHONY: setup dev lint test test-python test-ui type-check build compile-training-pipeline helm-lint deploy undeploy verify-deploy
 
 setup:
+	# Install Python and Node dependencies used by local validation.
 	uv sync --directory packages/training
 	pnpm install
 
 dev:
+	# Run only the static UI locally; vLLM remains an external service.
 	 podman compose up --build
 
 lint:
@@ -26,6 +28,10 @@ type-check:
 
 build:
 	pnpm run build
+
+compile-training-pipeline:
+	# Produce the YAML package uploaded to RHOAI AI Pipelines.
+	uv run --directory packages/training python -m defect_training.pipeline --output packages/training/dist/manufacturing-defect-training.yaml
 
 helm-lint:
 	helm lint chart/
