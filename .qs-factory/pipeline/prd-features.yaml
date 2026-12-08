@@ -1,0 +1,39 @@
+input_features:
+  components:
+    - kubeflow-training-pipeline
+    - dataset-adapter
+    - model-serving
+    - ui
+    - native-vllm-inference-api
+  tech_stack:
+    - Kubeflow
+    - Unsloth
+    - DecisionTrainer
+    - PEFT
+    - vLLM
+    - React
+    - TypeScript
+    - KFP
+  ai_pattern:
+    - vision-language-model-fine-tuning
+    - multi-class-visual-defect-classification
+    - decision-head
+    - model-serving
+  platform:
+    - OpenShift AI
+    - GPU
+    - Kubeflow pipeline
+  data_layer:
+    - Hugging Face dataset
+    - DS-MVTec
+    - image-input
+    - model-artifact
+    - held-out-evaluation-results
+    - S3-compatible-object-storage
+    - optional-RustFS-fallback
+deployment_questions:
+  - Use an existing OpenShift AI project connection to S3-compatible object storage for the pinned dataset access, pipeline artifacts, model artifacts, and evaluation results.
+  - Offer RustFS only as an optional fallback when the RHOAI pipeline server has not been set up with S3-compatible storage and the team has no external S3-compatible storage option.
+  - Transfer the trained merged model by storing it at an S3 URI, then use a vLLM deployment init container to sync that URI into a shared model volume before starting vLLM.
+  - Use React and TypeScript for the UI and call vLLM's native inference API directly; no additional FastAPI service is required.
+decision_points: []

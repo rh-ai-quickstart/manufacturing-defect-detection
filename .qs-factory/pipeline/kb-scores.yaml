@@ -1,0 +1,106 @@
+knowledge_base_root: core/skills/qs-extract-knowledge/knowledge-base
+generated_at: "2026-12-08T16:55:46Z"
+input_features:
+  components:
+    - kubeflow-training-pipeline
+    - dataset-adapter
+    - model-serving
+    - ui
+    - native-vllm-inference-api
+  tech_stack:
+    - Kubeflow
+    - Unsloth
+    - DecisionTrainer
+    - PEFT
+    - vLLM
+    - React
+    - TypeScript
+    - KFP
+  ai_pattern:
+    - vision-language-model-fine-tuning
+    - multi-class-visual-defect-classification
+    - decision-head
+    - model-serving
+  platform:
+    - OpenShift AI
+    - GPU
+    - Kubeflow pipeline
+  data_layer:
+    - Hugging Face dataset
+    - DS-MVTec
+    - image-input
+    - model-artifact
+    - held-out-evaluation-results
+    - S3-compatible-object-storage
+    - optional-RustFS-fallback
+deployment_questions_count: 1
+top_n:
+  archetypes: 2
+  architectures: 2
+  components: 6
+  deployment: 4
+results:
+  archetypes:
+    - path: archetypes/multimodal-app.md
+      name: multimodal-app
+      description: "AI app processing multiple data modalities (video, image, audio, text) with CV and LLM on RHOAI"
+      summary: "Covers AI applications that process non-text modalities with specialized perception models and provide LLM-powered access to detection results on RHOAI/OpenShift."
+      match_reason: "Matches the requested vision-language and multi-class visual defect workload with model serving and a UI."
+    - path: archetypes/ml-pipeline-app.md
+      name: ml-pipeline-app
+      description: "Trains custom ML models via Kubeflow Pipelines with feature engineering, batch scoring, and online serving"
+      summary: "Covers the full ML lifecycle on RHOAI, including data processing, custom training through Kubeflow Pipelines, batch scoring, and prediction serving."
+      match_reason: "Matches the requested Kubeflow/KFP training pipeline, model artifacts, evaluation flow, and online serving."
+  architectures:
+    - path: architectures/multimodal-video-analytics.md
+      name: multimodal-video-analytics
+      description: "Real-time CV inference pipeline combined with LLM-powered conversational analytics over detection data"
+      summary: "Combines real-time computer-vision inference with LLM-powered analytics in a RHOAI/OpenShift pipeline."
+      match_reason: "Matches the requested multimodal visual inference and model-serving architecture."
+    - path: architectures/evaluation-pipeline.md
+      name: evaluation-pipeline
+      description: "LLM-as-judge evaluation frameworks from DeepEval GEval with DB snapshots to NAT eval harness with benchmark scoring"
+      summary: "Provides evaluation frameworks for validating AI application outputs end-to-end against golden answers and benchmark scores."
+      match_reason: "Matches the requested held-out evaluation results and model-quality validation flow."
+  components:
+    - path: components/notebooks.md
+      name: notebooks
+      description: "Jupyter notebooks for data ingestion, model download-to-S3, and Llama Stack testing in RHOAI workbenches"
+      summary: "Uses RHOAI workbench notebooks for data preparation, validation, interactive demos, and model upload to S3-compatible storage."
+      match_reason: "Matches Hugging Face dataset preparation, image-input validation, and S3 model-artifact workflows."
+    - path: components/recommendation-training.md
+      name: recommendation-training
+      description: "KFP v2 pipeline runner that loads Feast data, trains a two-tower model, stores artifacts in MinIO, and pushes embeddings back to Feast"
+      summary: "Orchestrates a KFP v2 training lifecycle on RHOAI by compiling and submitting a pipeline to a DSPA endpoint."
+      match_reason: "Matches the requested KFP 2.0 pipeline runner, training stages, and model-artifact handoff despite its domain-specific example."
+    - path: components/react-ui-app.md
+      name: react-ui-app
+      description: "Dual-mode React UI serving as both standalone SPA and OpenShift Console dynamic plugin with PatternFly"
+      summary: "Provides a TypeScript/PatternFly React UI that runs as either an OpenShift Console plugin or standalone nginx-served SPA."
+      match_reason: "Matches the requested React/TypeScript UI and direct model-serving API consumer pattern."
+    - path: components/react-frontend.md
+      name: react-frontend
+      description: "React frontend patterns for AI Quickstarts -- PatternFly/SSE, shadcn+Tailwind/WebSocket, CRA+serve video, or Vite+nginx pipeline UI"
+      summary: "Provides React frontend patterns including Vite/nginx pipeline UIs and streaming inference-oriented interfaces."
+      match_reason: "Matches the requested React and TypeScript frontend for visual defect classification."
+  deployment:
+    - path: deployment/helm-conditional-llm-bypass-external-model.md
+      name: helm-conditional-llm-bypass-external-model
+      description: "Helm conditional that skips local vLLM InferenceService deployment when external model endpoint is configured"
+      summary: "Supports Helm-controlled selection between a local GPU-bound vLLM service and an external model endpoint."
+      match_reason: "Addresses Q1's model-serving configuration while keeping the deployment focused on vLLM rather than adding an application backend."
+    - path: deployment/helm-secret-mounted-runtime-config-react-spa.md
+      name: helm-secret-mounted-runtime-config-react-spa
+      description: "Helm Secret containing window.__RUNTIME_CONFIG__ JS mounted as a file into a React SPA nginx container for runtime config injection"
+      summary: "Injects deploy-time API and model configuration into a statically built React/Vite SPA served by nginx on OpenShift."
+      match_reason: "Addresses Q1's React UI deployment and runtime configuration for direct vLLM API access."
+    - path: deployment/container-build-node-multistage-ubi9-nginx-react-console-plugin.md
+      name: container-build-node-multistage-ubi9-nginx-react-console-plugin
+      description: "Dual frontend Dockerfiles -- pre-built nginx plugin and multistage Node.js React UI -- both on UBI9/nginx-120"
+      summary: "Builds standalone React/TypeScript frontend assets in a multistage Node and UBI9/nginx image."
+      match_reason: "Addresses Q1's React/TypeScript UI container and OpenShift deployment path."
+    - path: deployment/helm-uwm-podmonitor-vllm.md
+      name: helm-uwm-podmonitor-vllm
+      description: "Helm chart enabling OpenShift User Workload Monitoring with PodMonitors targeting vLLM model server pods"
+      summary: "Enables OpenShift User Workload Monitoring and PodMonitors for vLLM model-server metrics."
+      match_reason: "Addresses Q1's OpenShift AI vLLM deployment operations and health visibility."

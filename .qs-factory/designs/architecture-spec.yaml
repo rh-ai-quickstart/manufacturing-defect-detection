@@ -1,0 +1,218 @@
+spec_version: 1
+quickstart_name: "Manufacturing Defect Detection"
+slug: manufacturing-defect-detection
+skill: rh-qs-architect
+created_at: "2026-12-08T17:00:00Z"
+
+technology_stack:
+  frontend: "React with TypeScript, built as a static UI and configured with the vLLM endpoint at deployment time"
+  backend: "None; the UI calls the native vLLM inference API directly"
+  database: "None required"
+  vector_db: "None required"
+  llm_orchestration: "None required"
+  model_serving: "vLLM via ai-architecture-charts/llm-service as a standard GPU-backed OpenShift deployment"
+  object_storage: "Existing S3-compatible object storage accessed through an OpenShift AI project Connection; optional RustFS fallback only when no pipeline-server or external S3-compatible storage is available"
+  local_runtime: "Not in scope"
+  monorepo: "React package manager and Python UV environment selected during scaffold"
+  deploy_platform: "Red Hat OpenShift AI"
+  training: "Kubeflow Pipelines 2.0 via OpenShift AI AI Pipelines"
+
+components:
+  training_pipeline:
+    type: worker
+    role: "Run repeatable GPU-backed fine tuning and publish model and evaluation artifacts"
+    technology: "Kubeflow Pipelines 2.0"
+    delivery: rhoai
+    rhoai_features:
+      - feature: "AI pipelines"
+        purpose: "Compile and run the repeatable training pipeline using KFP 2.0"
+      - feature: "Hardware profiles"
+        purpose: "Allocate GPU resources appropriate to the selected Qwen model variant"
+    constraints:
+      - "Must consume the pinned DS-MVTec dataset revision"
+      - "Must produce model, merged-model, resolved-configuration, and held-out-metrics artifacts"
+    kb_sources:
+      - path: "components/recommendation-training.md"
+        match_reason: "KFP v2 training lifecycle and artifact handoff pattern"
+      - path: "archetypes/ml-pipeline-app.md"
+        match_reason: "Full training-to-serving ML lifecycle on OpenShift AI"
+    dependencies:
+      - component: training_component
+        reason: "The pipeline invokes the containerized training component"
+      - component: artifact_storage
+        reason: "The pipeline reads the dataset and persists training artifacts"
+
+  training_component:
+    type: worker
+    role: "Prepare Defect Spectrum data, fine tune the selected decision model, and calculate evaluation metrics"
+    technology: "Python, Unsloth DecisionTrainer, Clef-style decision head, PEFT"
+    delivery: application
+    constraints:
+      - "Support unsloth/Qwen3.5-4B with at least 10 GB GPU memory"
+      - "Support unsloth/Qwen3.5-0.8B with approximately 2.5 GB GPU memory"
+      - "Follow the DefectSpectrum adapter-compatible row format"
+      - "Support the multi-class choice path for product-specific defect criteria"
+    kb_sources:
+      - path: "components/notebooks.md"
+        match_reason: "Dataset preparation and model artifact workflows"
+      - path: "archetypes/ml-pipeline-app.md"
+        match_reason: "Custom training within a KFP-driven ML lifecycle"
+    dependencies:
+      - component: artifact_storage
+        reason: "The component downloads the dataset and writes model and metrics artifacts"
+
+  artifact_storage:
+    type: database
+    role: "Provide the default S3-compatible dataset and artifact storage through an OpenShift AI project Connection"
+    technology: "S3-compatible object storage"
+    delivery: rhoai
+    rhoai_features:
+      - feature: "Connections"
+        purpose: "Provide project-scoped S3 endpoint and credentials to pipelines and serving workloads"
+    constraints:
+      - "Use an existing S3-compatible service by default"
+      - "Do not provision a bundled MinIO instance"
+      - "If no pipeline-server S3 service and no external S3 option exist, use the optional RustFS fallback described in rustfs-setup.md"
+      - "Use least-privilege access to the dataset and model-artifact prefixes"
+      - "Use TLS for S3 API traffic where supported by the existing connection"
+    kb_sources:
+      - path: "components/notebooks.md"
+        match_reason: "S3-compatible storage access for data and model artifacts"
+      - path: "deployment/helm-secret-mounted-runtime-config-react-spa.md"
+        match_reason: "Runtime configuration and secret delivery pattern"
+    dependencies: []
+
+  rustfs_fallback:
+    type: database
+    role: "Optional S3-compatible storage fallback for teams without pipeline-server storage or another S3-compatible service"
+    technology: "RustFS"
+    delivery: application
+    constraints:
+      - "Disabled by default"
+      - "Enable only when the RHOAI pipeline server has no S3-compatible storage configured and no external S3-compatible service is available"
+      - "Do not deploy alongside an existing S3-compatible artifact store"
+      - "Expose the RustFS endpoint and least-privilege credentials through an OpenShift AI project Connection"
+      - "Follow .qs-factory/designs/rustfs-setup.md for deployment and RHOAI configuration"
+    kb_sources: []
+    dependencies:
+      - component: artifact_storage
+        reason: "RustFS is an alternative implementation of the artifact-storage contract, not an additional store"
+
+  model_staging:
+    type: worker
+    role: "Download the selected merged model artifact into a serving volume before vLLM starts"
+    technology: "S3 download init container and OpenShift PVC"
+    delivery: application
+    constraints:
+      - "Read the model S3 URI and credentials from a Connection-backed secret"
+      - "Sync the selected model artifact before starting the model server"
+      - "Expose the staged model as a read-only mount to vLLM after initialization"
+    kb_sources:
+      - path: "deployment/helm-uwm-podmonitor-vllm.md"
+        match_reason: "Operational monitoring pattern for vLLM pods"
+    dependencies:
+      - component: artifact_storage
+        reason: "The init container downloads the model from S3-compatible storage"
+      - component: model_serving
+        reason: "The staged model volume is mounted by vLLM"
+
+  model_serving:
+    type: inference
+    role: "Serve the selected fine-tuned model through the native vLLM inference API"
+    technology: "vLLM"
+    delivery: chart
+    chart:
+      name: "rh-ai-quickstart/llm-service"
+      version: "Pin during scaffold from the approved chart release"
+    rhoai_features:
+      - feature: "Hardware profiles"
+        purpose: "Select GPU resources for the 4B or 0.8B model variant"
+    constraints:
+      - "Use the staged merged model artifact"
+      - "Use the native vLLM decision API path used by the reference inference example"
+      - "Keep the 4B and 0.8B deployments configuration-compatible; only the model artifact and resource sizing vary"
+    kb_sources:
+      - path: "deployment/helm-uwm-podmonitor-vllm.md"
+        match_reason: "Operational monitoring pattern for vLLM pods"
+    dependencies:
+      - component: model_staging
+        reason: "vLLM loads the model from the staging PVC"
+
+  inference_ui:
+    type: ui
+    role: "Let users select or load an example image and inspect the model's defect decision"
+    technology: "React with TypeScript"
+    delivery: application
+    constraints:
+      - "Call vLLM's native inference API directly without an intermediary FastAPI service"
+      - "Highlight the selected label and confidence"
+      - "Show probabilities for every available choice, optionally as horizontal bars"
+    kb_sources:
+      - path: "components/react-ui-app.md"
+        match_reason: "React and TypeScript UI consuming an AI-serving endpoint"
+      - path: "components/react-frontend.md"
+        match_reason: "React frontend patterns for AI quickstarts"
+      - path: "deployment/helm-secret-mounted-runtime-config-react-spa.md"
+        match_reason: "Deployment-time endpoint configuration for a React SPA"
+    dependencies:
+      - component: model_serving
+        reason: "The UI sends image decision requests to the vLLM endpoint"
+
+integration_patterns:
+  protocols:
+    - pair: "Training pipeline -> Training component"
+      protocol: "Kubeflow Pipelines v2 artifact and metadata protocol; it passes dataset, model, configuration, and metrics artifacts"
+    - pair: "Training component -> S3-compatible object storage"
+      protocol: "S3 API over TLS using credentials from the OpenShift AI project Connection; the endpoint may be the existing service or the optional RustFS fallback"
+    - pair: "Model staging init container -> S3-compatible object storage"
+      protocol: "S3 API over TLS to download the selected merged model into the serving PVC"
+    - pair: "Inference UI -> vLLM"
+      protocol: "HTTPS JSON POST to the native `/v1/systemone` decision endpoint used by the reference deployment"
+  data_flows:
+    - name: "Model training"
+      path: "S3-compatible dataset -> Kubeflow Pipelines v2 -> Python Unsloth DecisionTrainer with PEFT -> model and metrics artifacts -> configured S3-compatible object storage"
+    - name: "Model staging"
+      path: "S3-compatible merged model artifact -> serving Pod S3-download init container -> OpenShift PVC -> vLLM model server"
+    - name: "Defect inference"
+      path: "React inference UI -> vLLM `/v1/systemone` endpoint -> defect label, confidence, and probabilities -> React result view"
+  security_boundaries:
+    - point: "Training and staging workloads -> S3-compatible object storage"
+      mechanism: "Connection-backed Kubernetes secret, least-privilege S3 credentials, TLS transport, and restricted bucket/prefix access; applies equally to the optional RustFS endpoint"
+    - point: "Inference UI -> vLLM endpoint"
+      mechanism: "OpenShift OAuth2 or bearer-token authentication at the serving route, with project and model authorization"
+    - point: "Kubeflow Pipelines -> training and serving workloads"
+      mechanism: "Dedicated service accounts, namespace-scoped RBAC, and NetworkPolicies restricting pipeline, storage, and serving traffic"
+    - point: "Model artifact -> serving PVC"
+      mechanism: "PVC access limited to the serving service account and read-only model mount after initialization"
+
+architecture_diagram_path: .rhoai-qs/manufacturing-defect-detection/.qs-factory/designs/architecture-diagram.mmd
+
+testing_strategy:
+  profile: standard
+  unit_tests:
+    python:
+      scope: "Dataset adapter schema, training configuration, KFP component arguments, metric serialization, and model-artifact paths"
+      runs_on: "Every PR (pr-checks / ci.yaml)"
+    typescript:
+      scope: "Image input, API request construction, response parsing, label/confidence display, probability bars, and runtime configuration"
+      runs_on: "Every PR"
+  integration_tests:
+    scope: "Compile the KFP pipeline, validate artifact wiring, verify S3 URI configuration, and test the UI against a mocked vLLM-compatible endpoint"
+    runs_on: "PR E2E on pull_request when deployment needs no repository secrets; otherwise nightly"
+  e2e_tests:
+    scope: "Run a small training/inference validation with a supported dataset fixture, stage a model artifact, query vLLM, and verify the UI renders the selected label, confidence, and probabilities"
+    runs_on: "Nightly or manually against an OpenShift AI environment with GPU and project Connections"
+  helm_validation:
+    scope: "Validate rendered llm-service, model-staging, Connection secret references, PVC, Route, and UI manifests"
+    runs_on: "Every PR"
+
+dependencies:
+  - spec: .rhoai-qs/manufacturing-defect-detection/.qs-factory/prds/prd.md
+    fields_used: [problem_statement, target_persona, technology_constraints]
+    content_hash: "sha256:0e3838ec8e36479c8307ff80ad89b7c182cb0f9ba08cee1e6a7e291ebde4a72d"
+  - spec: .rhoai-qs/manufacturing-defect-detection/.qs-factory/pipeline/prd-features.yaml
+    fields_used: [input_features, deployment_questions, decision_points]
+    content_hash: "sha256:572d2016c51bfa20d3372d88bdb5b1fbfe700ee3393e0d29aa4744f7d131cb03"
+  - spec: .rhoai-qs/manufacturing-defect-detection/.qs-factory/pipeline/kb-scores.yaml
+    fields_used: [results]
+    content_hash: "sha256:84581b0c57c4c246c9ca6525ee9f4c952de8f3a21b6ecbb018bdc92e9ee16d2a"

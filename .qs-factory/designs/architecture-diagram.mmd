@@ -1,0 +1,25 @@
+flowchart TB
+  User[User] -->|HTTPS| Route[OpenShift Route]
+  Route -->|HTTPS| UI[Inference UI / React + TypeScript]
+
+  UI -->|POST /v1/systemone over HTTPS 🔒| SERVE{{llm-service / vLLM}}
+
+  PIPE[Training pipeline / Kubeflow Pipelines 2.0 + RHOAI AI Pipelines]
+  TRAIN[Training component / Python + Unsloth DecisionTrainer + PEFT]
+  DATA[Dataset and artifact access / S3-compatible object storage via RHOAI Connection]
+  RUSTFS[Optional RustFS fallback / only without pipeline-server or external S3]
+  STAGE[Model staging / OpenShift PVC + S3-download init container]
+
+  DATA -->|S3 over TLS 🔒| PIPE
+  PIPE -->|Kubeflow Pipelines v2 artifact and metadata protocol| TRAIN
+  TRAIN -->|S3 over TLS 🔒| DATA
+  RUSTFS -.->|Alternative S3 endpoint| DATA
+  DATA -->|S3 over TLS 🔒| STAGE
+  STAGE -->|Read-only model mount| SERVE
+
+  subgraph legend [Legend]
+    direction LR
+    L_other[Not a subchart]
+    L_chart{{Ready subchart}}
+    L_sec["🔒 = Auth/secrets"]
+  end

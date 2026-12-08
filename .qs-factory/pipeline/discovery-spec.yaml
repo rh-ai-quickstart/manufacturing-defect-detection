@@ -1,0 +1,101 @@
+spec_version: 1
+quickstart_name: "Manufacturing Defect Detection"
+slug: manufacturing-defect-detection
+skill: rh-qs-discovery
+created_at: "2026-11-30T00:00:00Z"
+
+inputs:
+  prior_manifests: []
+  user_inputs:
+    - type: raw_idea
+      source: "User wants to fine tune a decision model from an existing small VLM, such as qwen3.5-4b, to detect defects in manufacturing settings."
+
+interview_plan:
+  completed_sections:
+    - section: use_case_summary
+      source: interview
+      confidence: high
+      summary: "An OpenShift AI quickstart for ML engineers to fine tune and use a small VLM-based decision model for multi-class manufacturing defect detection using the Defect Spectrum DS-MVTec dataset."
+    - section: user_flows
+      source: interview
+      confidence: high
+      summary: "The user runs a Kubeflow training pipeline that prepares DefectSpectrum/Defect_Spectrum DS-MVTec data and fine tunes the model, loads the resulting artifact into vLLM, then uses a UI to submit an example image; inference returns the selected defect label, confidence, and probabilities."
+    - section: data_model
+      source: interview
+      confidence: high
+      summary: "DefectSpectrum/Defect_Spectrum DS-MVTec examples, covering roughly a dozen product types such as bottles, cables, and pills. The supported adapter format has JSON strings for state, questions, and gold, plus an images list containing image path objects. The quickstart pins revision a00e814d12595f394a819f34132f058457099f07, which is MIT licensed."
+    - section: ai_touchpoints
+      source: interview
+      confidence: high
+      summary: "Fine tune either unsloth/Qwen3.5-4B or unsloth/Qwen3.5-0.8B with Unsloth's DecisionTrainer, whose default behavior uses a Clef-style decision head, and PEFT to select the defect label from the product-specific list of choices. The model is selected based on available GPU memory."
+    - section: deploy_target
+      source: interview
+      confidence: high
+      summary: "OpenShift AI is the primary deployment target. Training runs as a Kubeflow pipeline. The trained model is served with vLLM and exercised through a UI. Qwen3.5-4B requires at least 10 GB of GPU memory to train and serve; Qwen3.5-0.8B requires approximately one quarter of that. No concurrency target is required."
+    - section: constraints_and_non_goals
+      source: interview
+      confidence: high
+      summary: "Training on datasets that do not match an explicitly supported format is out of scope. Existing trainer and inference code under /Users/taagarwa/Documents/Projects/decision_model_trainer/ is available as implementation reference."
+
+  remaining_questions:
+
+  gap_questions:
+    - question: "What evaluation evidence should the UI or training pipeline show to demonstrate successful fine tuning?"
+      relevance: "The user requires held-out evaluation metrics and example predictions, but the exact presentation is not yet defined."
+    - question: "What hardware guidance should be documented for selecting between the 4B and 0.8B model variants?"
+      relevance: "The user wants model selection to depend on available GPU memory."
+
+backlog_check:
+  status: unique
+  matches: []
+  decision: proceed
+  decision_rationale: "The backlog search found no matching issue, and the backlog matcher classified the idea as unique. The user chose to proceed."
+
+issue_destination:
+  repo: rh-ai-quickstart/ai-quickstart-contrib
+  issue_url: "https://github.com/rh-ai-quickstart/ai-quickstart-contrib/issues/83"
+
+acceptance_criteria:
+  - id: ac-1
+    description: "PRD has a concrete problem statement with target persona"
+    validation: "manual review"
+    requires_user_approval: true
+  - id: ac-2
+    description: "At least one user flow is described step by step"
+    validation: "manual review"
+    requires_user_approval: true
+  - id: ac-3
+    description: "AI touchpoints are identified with rationale"
+    validation: "manual review"
+    requires_user_approval: true
+  - id: ac-4
+    description: "Deploy target is specified with GPU determination"
+    validation: "manual review"
+    requires_user_approval: true
+  - id: ac-5
+    description: "Scope boundaries are defined with at least one non-goal"
+    validation: "manual review"
+    requires_user_approval: true
+  - id: ac-6
+    description: "No invented requirements — all PRD content traces to user input"
+    validation: "manual review"
+    requires_user_approval: true
+
+validation_rules:
+  - id: vr-1
+    check: "All required PRD sections have content (use_case_summary, user_flows, data_model, ai_touchpoints, deploy_target, constraints_and_non_goals)"
+    severity: blocker
+  - id: vr-2
+    check: "AI touchpoints section identifies at least one AI capability — if none, the quickstart should be rejected"
+    severity: blocker
+  - id: vr-3
+    check: "Backlog check was performed and result recorded"
+    severity: blocker
+  - id: vr-4
+    check: "Slug follows naming convention (lowercase, hyphenated, no special characters)"
+    severity: blocker
+  - id: vr-5
+    check: "Open questions section exists (may be empty if all questions resolved)"
+    severity: warning
+
+dependencies: []
