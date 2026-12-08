@@ -72,3 +72,38 @@ def load_defect_spectrum(split: str, revision: str = DATASET_REVISION) -> list[d
         split_at = max(int(len(product_rows) * 0.8), 2)
         rows.extend(product_rows[:split_at] if split == "train" else product_rows[split_at:])
     return rows
+
+
+def split_training_rows(
+    rows: list[dict[str, Any]], eval_fraction: float = 0.2, seed: int = 42
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    """Split adapter training rows into train and validation subsets.
+
+    The dataset adapter's ``test`` split remains untouched for independent
+    final scoring. Grouping by product and gold label keeps every product's
+    defect choices represented in both training and validation where enough
+    examples exist.
+    """
+    if not 0 < eval_fraction < 1:
+        raise ValueError("eval_fraction must be between 0 and 1")
+
+    groups: dict[tuple[str, str], list[dict[str, Any]]] = {}
+    for row in rows:
+        state = json.loads(str(row["state"]))
+        gold = json.loads(str(row["gold"]))
+        key = (str(state["product_name"]), str(gold["defect"]["label"]))
+        groups.setdefault(key, []).append(row)
+
+    rng = random.Random(seed)
+    train_rows: list[dict[str, Any]] = []
+    eval_rows: list[dict[str, Any]] = []
+    for key in sorted(groups):
+        group = groups[key]
+        rng.shuffle(group)
+        if len(group) < 2:
+            train_rows.extend(group)
+            continue
+        eval_count = max(1, min(len(group) - 1, round(len(group) * eval_fraction)))
+        eval_rows.extend(group[:eval_count])
+        train_rows.extend(group[eval_count:])
+    return train_rows, eval_rows

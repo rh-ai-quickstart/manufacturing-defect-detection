@@ -9,7 +9,10 @@ from kfp import compiler, dsl, kubernetes
 
 # Keep the image configurable because the training image must contain CUDA,
 # Unsloth, Transformers, and the package source.
-DEFAULT_IMAGE = os.environ.get("DEFECT_TRAINING_IMAGE", "quay.io/example/manufacturing-defect-training:latest")
+DEFAULT_IMAGE = os.environ.get(
+    "DEFECT_TRAINING_IMAGE",
+    "ghcr.io/rh-ai-quickstart/manufacturing-defect-training:main",
+)
 
 
 class Toleration(TypedDict):
