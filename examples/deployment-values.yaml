@@ -1,8 +1,8 @@
 # Copy and customize this file for a deployment. Do not put credentials here.
 ui:
   image:
-    repository: quay.io/your-org/manufacturing-defect-detection-ui
-    tag: "0.1.0"
+    repository: ghcr.io/rh-ai-quickstart/manufacturing-defect-detection-ui
+    tag: main
   vllmEndpoint: https://decision-model.apps.example.com
   vllmModel: decision-model
   route:
