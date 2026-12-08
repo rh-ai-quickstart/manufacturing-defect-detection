@@ -3,16 +3,16 @@ ui:
   image:
     repository: ghcr.io/rh-ai-quickstart/manufacturing-defect-detection-ui
     tag: main
-  vllmEndpoint: https://decision-model.apps.example.com
+  vllmEndpoint: https://decision-model.apps.emerg.pcbk.p1.openshiftapps.com
   vllmModel: decision-model
   route:
-    host: defect-detection.apps.example.com
+    host: defect-detection.apps.emerg.pcbk.p1.openshiftapps.com
 
 model:
   enabled: true
   existingSecret: decision-model-storage
   route:
-    host: decision-model.apps.example.com
+    host: decision-model.apps.emerg.pcbk.p1.openshiftapps.com
   # Add a cluster-specific selector only when your cluster requires one.
   nodeSelector: {}
   tolerations: []
