@@ -4,7 +4,15 @@ The chart deploys the React UI and, when enabled, a raw GPU-backed vLLM `Deploym
 
 ## Storage Connection
 
-Use an existing RHOAI project Connection backed by the pipeline server's S3-compatible storage or another external S3-compatible service. The referenced Kubernetes Secret must contain:
+The recommended path is an OpenShift AI project Connection. Users should not need to hand-author a Kubernetes Secret.
+
+1. Open the target OpenShift AI project.
+2. Create a Connection for the pipeline server's S3-compatible storage or another external S3-compatible service.
+3. Enter the S3 endpoint, bucket, region if required, access key, and secret key.
+4. Configure the Connection to create or reference a Secret in the project namespace.
+5. Set `model.existingSecret` in the deployment values file to that Secret name.
+
+The referenced Secret must contain:
 
 - `MODEL_S3_URI`
 - `AWS_ENDPOINT_URL`
@@ -12,6 +20,8 @@ Use an existing RHOAI project Connection backed by the pipeline server's S3-comp
 - `AWS_SECRET_ACCESS_KEY`
 
 Do not commit that Secret or its values. The optional RustFS fallback is documented in `.qs-factory/designs/rustfs-setup.md` and is only for environments without another S3-compatible option.
+
+For environments where a project Connection cannot be created, start from `examples/model-storage-secret.example.yaml`, populate it through the team's approved secret-management process, and use its Secret name as `model.existingSecret`. Do not apply the example unchanged.
 
 ## GPU Scheduling
 
