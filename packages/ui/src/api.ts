@@ -1,3 +1,4 @@
+/** Response data the UI needs from the native vLLM decision endpoint. */
 export type DecisionResult = {
   label: string;
   confidence: number;
@@ -14,6 +15,7 @@ type DecisionResponse = {
   };
 };
 
+/** Validate and flatten the nested response returned by /v1/systemone. */
 export function normalizeDecision(response: DecisionResponse): DecisionResult {
   const decision = response.answers?.defect;
   if (!decision?.choice || decision.confidence === undefined || !decision.probabilities) {
@@ -27,6 +29,7 @@ export function normalizeDecision(response: DecisionResponse): DecisionResult {
 }
 
 async function imageDataUrl(file: File): Promise<string> {
+  /** Convert the browser File into the data URL accepted by the model server. */
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = () => resolve(String(reader.result));
@@ -35,9 +38,12 @@ async function imageDataUrl(file: File): Promise<string> {
   });
 }
 
+/** Send one product image and its product-specific choices to vLLM. */
 export async function inferDefect(file: File, product: string, choices: string[]): Promise<DecisionResult> {
   const endpoint = import.meta.env.VITE_VLLM_ENDPOINT ?? "http://localhost:8000";
   const model = import.meta.env.VITE_VLLM_MODEL ?? "decision-model";
+  // The model server owns this API; no application backend is inserted between
+  // the browser and vLLM, matching the approved architecture.
   const response = await fetch(`${endpoint}/v1/systemone`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },

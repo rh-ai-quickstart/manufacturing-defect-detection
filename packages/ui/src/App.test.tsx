@@ -5,6 +5,7 @@ import { normalizeDecision } from "./api";
 
 describe("App scaffold", () => {
   it("exports the inference workflow entry point", () => {
+    // This lightweight scaffold test avoids requiring a DOM test environment.
     expect(App).toBeTypeOf("function");
   });
 

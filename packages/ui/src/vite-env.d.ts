@@ -1,3 +1,4 @@
+// Vite injects these values at build/runtime configuration time.
 /// <reference types="vite/client" />
 
 interface ImportMetaEnv {

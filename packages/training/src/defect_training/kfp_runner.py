@@ -1,3 +1,5 @@
+"""KFP container entry point and GPU training implementation."""
+
 import argparse
 import json
 from pathlib import Path
@@ -6,14 +8,18 @@ from .config import TrainingConfig
 
 
 def main() -> None:
+    """Resolve KFP artifact paths, run training, and write JSON metrics."""
+
     parser = argparse.ArgumentParser(description="Run decision-model training in a KFP component.")
-    parser.add_argument("--config-json", required=True)
-    parser.add_argument("model_path")
-    parser.add_argument("merged_model_path")
-    parser.add_argument("resolved_config_path")
-    parser.add_argument("metrics_path")
+    parser.add_argument("--config-json", required=True, help="Serialized TrainingConfig from the pipeline")
+    parser.add_argument("model_path", help="KFP path for the adapter/checkpoint model artifact")
+    parser.add_argument("merged_model_path", help="KFP path for the vLLM-ready merged model")
+    parser.add_argument("resolved_config_path", help="KFP path for the resolved configuration artifact")
+    parser.add_argument("metrics_path", help="KFP path for held-out and training metrics")
     args = parser.parse_args()
     config = TrainingConfig.model_validate_json(args.config_json)
+    # KFP owns output paths; overriding local defaults prevents artifacts from
+    # being written into the container filesystem instead of the artifact store.
     config = config.model_copy(update={"output": Path(args.model_path), "merged_output": Path(args.merged_model_path)})
     Path(args.resolved_config_path).write_text(config.model_dump_json(indent=2) + "\n", encoding="utf-8")
     metrics = train(config)
@@ -21,7 +27,12 @@ def main() -> None:
 
 
 def train(config: TrainingConfig) -> dict[str, float]:
-    """Fine tune a Clef-style decision model; heavy GPU dependencies load only in KFP."""
+    """Fine tune and export a Clef-style decision model inside a GPU container.
+
+    Unsloth and Transformers are imported inside the function intentionally:
+    local validation can exercise configuration and pipeline compilation without
+    installing the large CUDA-only training stack.
+    """
     try:
         from transformers import TrainingArguments
         from unsloth import DecisionTrainer, FastDecisionModel
@@ -54,6 +65,8 @@ def train(config: TrainingConfig) -> dict[str, float]:
         eval_dataset=eval_items,
         args=TrainingArguments(**config.training_values(config.output)),
     )
+    # The trainer owns PEFT updates and evaluation; the quickstart only wires
+    # its inputs and persists the resulting artifacts.
     result = trainer.train()
     config.output.mkdir(parents=True, exist_ok=True)
     config.merged_output.mkdir(parents=True, exist_ok=True)

@@ -1,9 +1,15 @@
+"""Validated configuration shared by local tooling and the KFP training job."""
+
 from pathlib import Path
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 
 class ModelConfig(BaseModel):
+    """Model and adapter settings accepted by the two supported Qwen variants."""
+
+    # Keep these defaults aligned with the reference trainer and the smallest
+    # configuration that can run on the supported GPU profiles.
     name: str = "unsloth/Qwen3.5-4B"
     max_seq_length: int = 2048
     load_in_4bit: bool = False
@@ -14,6 +20,8 @@ class ModelConfig(BaseModel):
 
 
 class DatasetConfig(BaseModel):
+    """Pinned Hugging Face dataset revision and evaluation split settings."""
+
     model_config = ConfigDict(extra="forbid")
 
     dataset: str = "DefectSpectrum/Defect_Spectrum"
@@ -23,6 +31,8 @@ class DatasetConfig(BaseModel):
 
 
 class TrainingArgs(BaseModel):
+    """Subset of Transformers training arguments exposed by the quickstart."""
+
     model_config = ConfigDict(extra="allow")
 
     per_device_train_batch_size: int = 8
@@ -39,6 +49,8 @@ class TrainingArgs(BaseModel):
 
 
 class TrainingConfig(BaseModel):
+    """Complete configuration passed from a KFP pipeline into the trainer."""
+
     model_config = ConfigDict(extra="forbid")
 
     model: ModelConfig = Field(default_factory=ModelConfig)
@@ -51,11 +63,15 @@ class TrainingConfig(BaseModel):
 
     @model_validator(mode="after")
     def validate_model(self) -> "TrainingConfig":
+        """Reject model IDs without a documented GPU sizing profile."""
+
         if self.model.name not in {"unsloth/Qwen3.5-4B", "unsloth/Qwen3.5-0.8B"}:
             raise ValueError("model must be unsloth/Qwen3.5-4B or unsloth/Qwen3.5-0.8B")
         return self
 
     def training_values(self, output_path: Path) -> dict[str, object]:
+        """Convert validated settings into Transformers ``TrainingArguments`` values."""
+
         values = self.training.model_dump()
         values["seed"] = self.seed
         values["output_dir"] = str(output_path)

@@ -1,3 +1,5 @@
+"""Defect Spectrum adapter used by both training and held-out evaluation."""
+
 import json
 import random
 from pathlib import Path
@@ -10,6 +12,8 @@ DATASET_REVISION = "a00e814d12595f394a819f34132f058457099f07"
 
 
 def _row(product: str, defect: str, choices: list[str], image: Path) -> dict[str, str | list[dict[str, str]]]:
+    """Build one row in the schema consumed by Unsloth's decision trainer."""
+
     state = {"product_name": product, "prompt": "Inspect this product image."}
     questions = {
         "defect": {
@@ -26,6 +30,8 @@ def _row(product: str, defect: str, choices: list[str], image: Path) -> dict[str
             "type": "choice",
         }
     }
+    # The reference model expects JSON strings for structured fields and a
+    # path object for each image, so do not flatten or rename these keys.
     return {
         "state": json.dumps(state),
         "images": [{"path": str(image)}],
@@ -35,9 +41,15 @@ def _row(product: str, defect: str, choices: list[str], image: Path) -> dict[str
 
 
 def load_defect_spectrum(split: str, revision: str = DATASET_REVISION) -> list[dict[str, Any]]:
-    """Build the adapter-compatible DS-MVTec rows for KFP training or evaluation."""
+    """Build adapter-compatible DS-MVTec rows for KFP training or evaluation.
+
+    The split is generated per product with a deterministic 80/20 split. This
+    preserves each product's defect choices instead of mixing unrelated product
+    label sets into one decision question.
+    """
     if split not in {"train", "test"}:
         raise ValueError("split must be train or test")
+    # Pinning the revision makes pipeline runs reproducible and matches the PRD.
     downloaded_path = snapshot_download(
         repo_id=DATASET_ID,
         repo_type="dataset",
@@ -55,6 +67,7 @@ def load_defect_spectrum(split: str, revision: str = DATASET_REVISION) -> list[d
             for defect_dir in defect_dirs
             for image in sorted(defect_dir.iterdir())
         ]
+        # Use a local RNG so loading data never changes process-global randomness.
         random.Random(42).shuffle(product_rows)
         split_at = max(int(len(product_rows) * 0.8), 2)
         rows.extend(product_rows[:split_at] if split == "train" else product_rows[split_at:])

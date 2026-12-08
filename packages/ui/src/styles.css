@@ -5,6 +5,7 @@
   font-synthesis: none;
 }
 
+/* Keep the first implementation visually useful without adding a component library. */
 body {
   margin: 0;
   min-width: 320px;

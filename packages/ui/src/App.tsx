@@ -4,6 +4,7 @@ import { inferDefect, type DecisionResult } from "./api";
 
 const defaultChoices = "good,scratch,color,hole";
 
+/** Primary three-stage experience: train, serve, then inspect an image. */
 export function App() {
   const [image, setImage] = useState<File | null>(null);
   const [product, setProduct] = useState("bottle");
@@ -13,6 +14,7 @@ export function App() {
   const [loading, setLoading] = useState(false);
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
+    /** Validate the form locally before making a request to the served model. */
     event.preventDefault();
     if (!image) {
       setError("Choose an image before running inference.");
@@ -21,6 +23,8 @@ export function App() {
     setLoading(true);
     setError(null);
     try {
+      // Keep request state in the UI so a slow GPU inference is visible and
+      // duplicate submissions cannot be started accidentally.
       setResult(await inferDefect(image, product, choices.split(",").map((choice) => choice.trim()).filter(Boolean)));
     } catch (requestError) {
       setError(requestError instanceof Error ? requestError.message : "Inference failed.");
