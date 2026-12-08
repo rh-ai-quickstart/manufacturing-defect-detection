@@ -1,0 +1,67 @@
+spec_version: 1
+quickstart_name: "Manufacturing Defect Detection"
+slug: manufacturing-defect-detection
+skill: rh-qs-deploy
+created_at: "2026-12-08T19:30:00Z"
+
+helm:
+  chart_path: chart
+  dependencies: []
+  validation:
+    helm_lint: pass
+    helm_template: pass
+    model_enabled_template: pass
+
+compose:
+  file: compose.yml
+  services:
+    - name: ui
+      image: node:22-bookworm-slim
+      ports: ["5173:5173"]
+      purpose: "Local Vite UI; vLLM remains an external service"
+
+containerfiles:
+  - package: ui
+    path: packages/ui/Containerfile
+    base_image: "node:22-bookworm-slim and nginx:1.27.3-alpine"
+    stages: [build, runtime]
+
+routes:
+  - name: ui
+    path: /
+    service: "<release>-ui"
+    port: 8080
+    tls: edge
+  - name: model
+    path: /
+    service: "<release>-model"
+    port: 8000
+    tls: edge
+
+env_vars:
+  - name: VITE_VLLM_ENDPOINT
+    source: helm_configmap
+    secret: false
+  - name: VITE_VLLM_MODEL
+    source: helm_configmap
+    secret: false
+  - name: MODEL_S3_URI
+    source: existing_kubernetes_secret
+    secret: true
+  - name: AWS_ENDPOINT_URL
+    source: existing_kubernetes_secret
+    secret: true
+  - name: AWS_ACCESS_KEY_ID
+    source: existing_kubernetes_secret
+    secret: true
+  - name: AWS_SECRET_ACCESS_KEY
+    source: existing_kubernetes_secret
+    secret: true
+
+dependencies:
+  - spec: .qs-factory/pipeline/implementation-manifest.yaml
+    fields_used: [packages, test_coverage]
+    content_hash: "sha256:f5490c9f714a77966b0c40c9157866c5ea98374fdd7f168de66326327d5de032"
+  - spec: .qs-factory/designs/architecture-spec.yaml
+    fields_used: [components, technology_stack, security_considerations]
+    content_hash: "sha256:6c5dc207e513fa9450fefaa0d79fa9fe5d9388965ed61e6f5dcc38370820bb2f"
