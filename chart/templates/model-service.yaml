@@ -1,0 +1,18 @@
+{{- if .Values.model.enabled }}
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "manufacturing-defect-detection.fullname" . }}-model
+  labels:
+    {{- include "manufacturing-defect-detection.labels" . | nindent 4 }}
+    app.kubernetes.io/component: model
+spec:
+  selector:
+    app.kubernetes.io/name: {{ include "manufacturing-defect-detection.name" . }}
+    app.kubernetes.io/instance: {{ .Release.Name }}
+    app.kubernetes.io/component: model
+  ports:
+    - name: http
+      port: 8000
+      targetPort: http
+{{- end }}

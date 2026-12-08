@@ -1,0 +1,14 @@
+{{- if .Values.ui.enabled }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "manufacturing-defect-detection.fullname" . }}-ui-runtime
+  labels:
+    {{- include "manufacturing-defect-detection.labels" . | nindent 4 }}
+data:
+  runtime-config.js: |
+    window.__RUNTIME_CONFIG__ = {
+      vllmEndpoint: {{ .Values.ui.vllmEndpoint | quote }},
+      vllmModel: {{ .Values.ui.vllmModel | quote }}
+    };
+{{- end }}

@@ -2,7 +2,7 @@ flowchart TB
   User[User] -->|HTTPS| Route[OpenShift Route]
   Route -->|HTTPS| UI[Inference UI / React + TypeScript]
 
-  UI -->|POST /v1/systemone over HTTPS 🔒| SERVE{{llm-service / vLLM}}
+  UI -->|POST /v1/systemone over HTTPS 🔒| SERVE[Application-owned vLLM Deployment]
 
   PIPE[Training pipeline / Kubeflow Pipelines 2.0 + RHOAI AI Pipelines]
   TRAIN[Training component / Python + Unsloth DecisionTrainer + PEFT]

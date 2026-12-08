@@ -62,4 +62,4 @@ dependencies:
     content_hash: "sha256:149779cf09f64d95aec6366d924e7fe8d8e6642a54ae15997b09e72b538fbced"
   - spec: .qs-factory/designs/architecture-spec.yaml
     fields_used: [components, technology_stack]
-    content_hash: "sha256:b06165122aae510cb277c057623ba10cc70aec2afd0444afa98b5c7a2786969b"
+    content_hash: "sha256:6c5dc207e513fa9450fefaa0d79fa9fe5d9388965ed61e6f5dcc38370820bb2f"

@@ -1,0 +1,83 @@
+{{- if .Values.model.enabled }}
+{{- if not .Values.model.existingSecret }}
+{{- fail "model.existingSecret is required when model.enabled=true" }}
+{{- end }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "manufacturing-defect-detection.fullname" . }}-model
+  labels:
+    {{- include "manufacturing-defect-detection.labels" . | nindent 4 }}
+    app.kubernetes.io/component: model
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: {{ include "manufacturing-defect-detection.name" . }}
+      app.kubernetes.io/instance: {{ .Release.Name }}
+      app.kubernetes.io/component: model
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: {{ include "manufacturing-defect-detection.name" . }}
+        app.kubernetes.io/instance: {{ .Release.Name }}
+        app.kubernetes.io/component: model
+    spec:
+      serviceAccountName: {{ include "manufacturing-defect-detection.fullname" . }}-model
+      {{- with .Values.model.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.model.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      initContainers:
+        - name: model-download
+          image: amazon/aws-cli:2.27.41
+          command: ["/bin/sh", "-c"]
+          args:
+            - >-
+              set -eu;
+              aws s3 sync "${MODEL_S3_URI}" /model
+              --endpoint-url "${AWS_ENDPOINT_URL}" --delete;
+          envFrom:
+            - secretRef:
+                name: {{ .Values.model.existingSecret }}
+          volumeMounts:
+            - name: model
+              mountPath: /model
+      containers:
+        - name: vllm
+          image: {{ .Values.model.image | quote }}
+          imagePullPolicy: IfNotPresent
+          command: ["vllm", "serve"]
+          args:
+            - /model
+            {{- toYaml .Values.model.args | nindent 12 }}
+          ports:
+            - name: http
+              containerPort: 8000
+          resources:
+            {{- toYaml .Values.model.resources | nindent 12 }}
+          volumeMounts:
+            - name: model
+              mountPath: /model
+              readOnly: true
+            - name: shm
+              mountPath: /dev/shm
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 15
+            periodSeconds: 10
+      volumes:
+        - name: model
+          persistentVolumeClaim:
+            claimName: {{ include "manufacturing-defect-detection.fullname" . }}-model
+        - name: shm
+          emptyDir:
+            medium: Memory
+            sizeLimit: 2Gi
+{{- end }}
