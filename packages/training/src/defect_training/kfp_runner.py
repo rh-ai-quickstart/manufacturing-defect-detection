@@ -39,10 +39,16 @@ def train(config: TrainingConfig) -> dict[str, float]:
     except ImportError as exc:
         raise RuntimeError("Install the GPU training image dependencies before running KFP training") from exc
 
-    from .dataset import load_defect_spectrum
+    from .dataset import load_defect_spectrum, split_training_rows
 
-    train_rows = load_defect_spectrum("train", config.dataset.revision)
-    eval_rows = load_defect_spectrum("test", config.dataset.revision)
+    # The adapter's train split is divided again for validation. Its separate
+    # test split remains untouched so final metrics are genuinely held out.
+    source_train_rows = load_defect_spectrum("train", config.dataset.revision)
+    train_rows, eval_rows = split_training_rows(
+        source_train_rows,
+        eval_fraction=config.dataset.eval_fraction,
+    )
+    test_rows = load_defect_spectrum("test", config.dataset.revision)
     model, tokenizer = FastDecisionModel.from_pretrained(
         model_name=config.model.name,
         max_seq_length=config.model.max_seq_length,
@@ -50,6 +56,7 @@ def train(config: TrainingConfig) -> dict[str, float]:
     )
     train_items, train_report = FastDecisionModel.build_dataset(train_rows, tokenizer, model)
     eval_items, eval_report = FastDecisionModel.build_dataset(eval_rows, tokenizer, model)
+    test_items, test_report = FastDecisionModel.build_dataset(test_rows, tokenizer, model)
     model = FastDecisionModel.get_peft_model(
         model,
         r=config.model.lora_r,
@@ -68,6 +75,9 @@ def train(config: TrainingConfig) -> dict[str, float]:
     # The trainer owns PEFT updates and evaluation; the quickstart only wires
     # its inputs and persists the resulting artifacts.
     result = trainer.train()
+    # Score the untouched adapter test split independently after fine tuning;
+    # these metrics are not used to select checkpoints or tune the model.
+    test_metrics = FastDecisionModel.evaluate(model, tokenizer, test_items)
     config.output.mkdir(parents=True, exist_ok=True)
     config.merged_output.mkdir(parents=True, exist_ok=True)
     model.save_pretrained_merged(config.merged_output, tokenizer, save_method=config.merged_save_method)
@@ -75,8 +85,12 @@ def train(config: TrainingConfig) -> dict[str, float]:
     metrics = {
         "train_items": float(len(train_items)),
         "eval_items": float(len(eval_items)),
-        "skipped_items": float(train_report["skipped"] + eval_report["skipped"]),
+        "test_items": float(len(test_items)),
+        "skipped_items": float(train_report["skipped"] + eval_report["skipped"] + test_report["skipped"]),
     }
+    metrics.update(
+        {f"test_{name}": float(value) for name, value in test_metrics.items() if isinstance(value, (int, float))}
+    )
     if result is not None and hasattr(result, "metrics"):
         metrics.update(
             {name: float(value) for name, value in result.metrics.items() if isinstance(value, (int, float))}

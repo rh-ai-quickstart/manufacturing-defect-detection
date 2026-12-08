@@ -4,9 +4,9 @@ This package contains the GPU-side training code and the Kubeflow Pipelines v2 c
 
 ## Flow
 
-1. `dataset.py` downloads the pinned DS-MVTec revision and emits the adapter-compatible `state`, `images`, `questions`, and `gold` fields.
+1. `dataset.py` downloads the pinned DS-MVTec revision and emits the adapter-compatible `state`, `images`, `questions`, and `gold` fields. The adapter's train split is divided into train/eval subsets while its test split remains untouched.
 2. `pipeline.py` wraps the training component in a KFP pipeline and applies the GPU node selector and NVIDIA toleration.
-3. `kfp_runner.py` validates the JSON configuration, runs Unsloth's `DecisionTrainer` with PEFT, and writes model and metrics artifacts to KFP-provided paths.
+3. `kfp_runner.py` validates the JSON configuration, runs Unsloth's `DecisionTrainer` with PEFT, scores the untouched test split independently, and writes model and metrics artifacts to KFP-provided paths.
 
 Run `make compile-training-pipeline` from the repository root to generate the pipeline package. The compiler applies only the standard GPU resource request by default. Cluster-specific labels or taints can be supplied without changing source code:
 
