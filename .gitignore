@@ -16,3 +16,4 @@ playwright-report/
 test-results/
 *.tsbuildinfo
 .DS_Store
+examples/deployment-values.local.yaml

@@ -29,13 +29,19 @@ The chart requests one NVIDIA GPU but does not assume a node label or taint. Set
 
 ## Helm-Only Deployment
 
-Build and publish the UI image, create the project Connection/Secret, set the route hosts in a values file, then run:
+Build and publish the UI image, create the project Connection/Secret, and create a local deployment values file:
 
 ```bash
-make deploy NAMESPACE=<project> HELM_ARGS="-f examples/deployment-values.yaml"
+cp examples/deployment-values.example.yaml examples/deployment-values.local.yaml
+```
+
+Set the UI Route host, model Route host, and `ui.vllmEndpoint` in the local file. The local file is gitignored and must never be committed. Then run:
+
+```bash
+make deploy NAMESPACE=<project>
 make verify-deploy NAMESPACE=<project>
 ```
 
 The `publish-ui-image` GitHub Actions workflow publishes `main` and commit-SHA tags to GHCR. The example values file uses the `main` tag. Make the GHCR package public for the simplest deployment, or provide an `imagePullSecrets` entry in the Helm values when the package is private.
 
-The model is disabled by default so `helm lint` and UI-only previews do not require credentials. Set `model.enabled=true` and `model.existingSecret` for an OpenShift deployment with a trained model.
+The model is disabled by default in the base chart so `helm lint` and UI-only previews do not require credentials. The deployment template enables it and references `decision-model-storage`; change that name if the project Connection creates a different Secret. `make deploy` refuses to run until the gitignored local values file exists.

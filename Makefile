@@ -45,7 +45,11 @@ verify-secrets:
 	fi
 
 deploy:
-	helm upgrade --install manufacturing-defect-detection chart/ --namespace $${NAMESPACE:-manufacturing-defect-detection} --create-namespace $${HELM_ARGS:-}
+	@if [ ! -f "$${DEPLOY_VALUES:-examples/deployment-values.local.yaml}" ]; then \
+		echo "Missing deployment values: create examples/deployment-values.local.yaml from examples/deployment-values.example.yaml"; \
+		exit 1; \
+	fi
+	helm upgrade --install manufacturing-defect-detection chart/ --namespace $${NAMESPACE:-manufacturing-defect-detection} --create-namespace -f "$${DEPLOY_VALUES:-examples/deployment-values.local.yaml}" $${HELM_ARGS:-}
 
 undeploy:
 	helm uninstall manufacturing-defect-detection --namespace $${NAMESPACE:-manufacturing-defect-detection}

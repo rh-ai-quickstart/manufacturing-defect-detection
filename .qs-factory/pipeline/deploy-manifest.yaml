@@ -40,7 +40,7 @@ routes:
 
 env_vars:
   - name: VITE_VLLM_ENDPOINT
-    source: helm_configmap
+    source: gitignored_local_values
     secret: false
   - name: VITE_VLLM_MODEL
     source: helm_configmap

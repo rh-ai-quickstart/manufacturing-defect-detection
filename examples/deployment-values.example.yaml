@@ -1,0 +1,19 @@
+# Tracked template only. Create the gitignored deployment-values.local.yaml
+# and fill in the cluster-specific route hosts before running make deploy.
+ui:
+  image:
+    repository: ghcr.io/rh-ai-quickstart/manufacturing-defect-detection-ui
+    tag: main
+  vllmEndpoint: ""
+  vllmModel: decision-model
+  route:
+    host: ""
+
+model:
+  enabled: true
+  existingSecret: decision-model-storage
+  route:
+    host: ""
+  # Add a cluster-specific selector only when your cluster requires one.
+  nodeSelector: {}
+  tolerations: []
